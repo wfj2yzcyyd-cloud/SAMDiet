@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><title>Eetdagboek</title>
+<meta name="claude:search" content="Mobile food diary. Log meals and snacks by picking from a food list; foods are automatically counted per color. Shows daily progress rings with green, orange and red status, a Royal Flush counter and a week overview. The food list can be edited by adding or removing foods and choosing their colors. Colour-coded nutrition tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--ln:#e1e5ea;--g:#00a651;--r:#e02020;--b:#1e78d2;--y:#f5b800;--w:#9aa0a6;--ok:#2e9e4f;--wa:#f08c00;--bad:#e03131;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121417;--card:#1c2025;--tx:#eef0f2;--mu:#9aa3ad;--ln:#2d333a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121417;--card:#1c2025;--tx:#eef0f2;--mu:#9aa3ad;--ln:#2d333a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;max-width:520px;margin:0 auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:10px 14px 8px;border-bottom:1px solid var(--ln)}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.nav button{font-size:26px;width:44px;height:40px}
+.nav b{text-transform:capitalize}
+.rings{display:flex;justify-content:space-between;margin:6px 0 4px}
+.rg{text-align:center;font-size:11px;color:var(--mu)}
+.ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--s) calc(var(--p)*1%),var(--ln) 0);display:grid;place-items:center;position:relative;margin:0 auto 3px}
+.ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--bg)}
+.ring span{position:relative;font-weight:700;font-size:15px;color:var(--tx)}.ring small{font-weight:400;color:var(--mu);font-size:11px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;vertical-align:baseline;border:1px solid var(--ln)}
+.d-G{background:var(--g)}.d-R{background:var(--r)}.d-B{background:var(--b)}.d-Y{background:var(--y)}.d-W{background:var(--w)}
+.sub{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.tabs button{padding:5px 12px;border-radius:14px;font-size:14px;color:var(--mu)}.tabs .on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 0 0 1px var(--ln)}
+.fl{background:#7030a0;color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600}
+main{padding:10px 14px 40px}
+section{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--ln)}
+.mh{display:flex;justify-content:space-between;align-items:center}h3{margin:0 0 4px;font-size:15px}
+.it{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--ln)}.it .nm{flex:1}.it button{font-size:22px;color:var(--mu);width:36px;height:30px}
+.add{width:100%;text-align:left;color:var(--b);font-weight:600;padding:9px 0 3px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--ln)}td:first-child,th:first-child{text-align:left}
+td.ok{background:var(--ok);color:#fff}td.wa{background:var(--wa);color:#000}td.bad{background:var(--bad);color:#fff}
+details{margin-top:14px;font-size:14px;color:var(--mu)}textarea{width:100%;height:90px;box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:8px;margin:6px 0}
+.btn{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:7px 12px;margin-right:6px;color:var(--tx)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}
+.pn{background:var(--card);width:100%;max-width:520px;margin:0 auto;height:82%;border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+.ph{display:flex;gap:8px;align-items:center;padding:12px}.ph input{flex:1;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx)}
+.ls{overflow:auto;flex:1;padding:0 12px 12px}.ls h4{margin:12px 0 2px;font-size:12px;text-transform:uppercase;color:var(--mu)}
+.ls button{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--ln)}
+.mr{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--ln)}.ls .mr button{width:44px;display:block;border:0;padding:6px 0;font-size:22px;color:var(--bad);text-align:center}
+.af{padding:0 12px 10px;border-bottom:1px solid var(--ln)}.af #nf{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);margin-bottom:6px}.cs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ch{display:flex;align-items:center;gap:4px;border:1px solid var(--ln);border-radius:14px;padding:5px 9px;font-size:14px}
+</style></head><body><div id="app"></div><div id="sheet"></div>
+<script>
+const C=[["G","Groen","g",4,"min"],["R","Rood","r",2,"min"],["B","Blauw","b",5,"min"],["Y","Geel","y",1,"max"],["W","Wit / Grijs","w",null,null]];
+const M=["Ontbijt","Tussendoortje 1","Lunch","Tussendoortje 2","Avondmaaltijd","Tussendoortje 3"];
+const F=("Groenten|G;Soep|G;Fruit|G;Gedroogd fruit|G;Volkoren graanproducten (> 6g vezels/100g)|R;Aardappelen|R;Zoete aardappel|R;Havervlokken|R;Quinoa|R;Bulgur|R;Volkoren pasta|R;Peulvruchten|RB;Spliterwten|R;Kidney bonen|R;Edamebonen|R;Kikkererwten|R;"+
+"Zuivel (inclusief pudding of chocomelk)|B;Ei|B;Mager vlees|B;Vis|B;Soja|B;Veggieproducten (> 10g eiwit/100g)|B;Makreel (vette vis)|BY;Sardienen (vette vis)|BY;Zalm (vette vis)|BY;"+
+"Noten|Y;Pitten|Y;Zaden|Y;Pindakaas|Y;Avocado|Y;Tapenades|Y;Pesto|Y;Mayonaise|Y;Vinaigrette|Y;"+
+"Koek|W;Snoep|W;Gebak|W;Chocolade|W;Chips|W;Gefrituurde producten|W;Vette charcuterie|W;Puree|W;Appelmoes|W;Witte rijst|W;Bruine rijst|W;Witte pistolets|W;Bruine pistolets|W;Frisdrank|W;Alcohol|W;Fruitsap|W;Confituur|W;Choco|W;Peperkoek|W").split(";").map(s=>s.split("|"));
+let GONE={};
+try{const L=JSON.parse(localStorage.getItem("eetdagboek_list")||"null");if(L&&L.list){F.splice(0,F.length,...L.list);GONE=L.gone||{}}}catch(e){}
+let flag={};
+const mkflag=()=>{flag=Object.assign({},GONE,Object.fromEntries(F))};mkflag();
+const saveL=()=>{mkflag();try{localStorage.setItem("eetdagboek_list",JSON.stringify({list:F,gone:GONE}))}catch(e){}};
+let S={};try{S=JSON.parse(localStorage.getItem("eetdagboek")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("eetdagboek",JSON.stringify(S))}catch(e){}};
+const iso=d=>d.toLocaleDateString("sv");
+let cur=new Date(),v="dag",msg="";
+const peek=k=>S[k]||[[],[],[],[],[],[]];
+const dots=f=>(flag[f]||"").split("").map(c=>`<i class="dot d-${c}"></i>`).join("");
+const fl1=m=>{const s=new Set();m.forEach(f=>(flag[f]||"").split("").forEach(c=>s.add(c)));s.delete("W");return s.size>=3};
+function tally(d){const n={G:0,R:0,B:0,Y:0,W:0};let fl=0;d.forEach(m=>{m.forEach(f=>(flag[f]||"").split("").forEach(c=>n[c]++));if(fl1(m))fl++});return[n,fl]}
+const st=(c,n)=>c[3]==null?-1:c[4]=="min"?(n>=c[3]?0:n==c[3]-1?1:2):(n<=c[3]?0:n==c[3]+1?1:2);
+const SC=["ok","wa","bad"];
+function render(){
+ const k=iso(cur),d=peek(k),[n,fl]=tally(d);
+ const lab=cur.toLocaleDateString("nl-BE",{weekday:"long",day:"numeric",month:"long"})+(k==iso(new Date())?" (vandaag)":"");
+ let h=`<header><div class="nav"><button data-a="prev" aria-label="Vorige dag">‹</button><b>${lab}</b><button data-a="next" aria-label="Volgende dag">›</button></div><div class="rings">`;
+ C.forEach(c=>{const s=st(c,n[c[0]]);const p=c[3]==null?0:Math.min(100,n[c[0]]/c[3]*100);
+  h+=`<div class="rg"><div class="ring" style="--p:${p};--s:var(--${s<0?"w":SC[s]})"><span>${n[c[0]]}${c[3]==null?"":`<small>/${c[3]}</small>`}</span></div><i class="dot d-${c[0]}"></i>${c[1].split(" ")[0]}<br>${c[4]=="min"?"min":c[4]=="max"?"max":"&nbsp;"}</div>`});
+ h+=`</div><div class="sub"><div class="tabs"><button data-a="t:dag" class="${v=="dag"?"on":""}">Dag</button><button data-a="t:week" class="${v=="week"?"on":""}">Week</button></div><span class="fl">Royal Flush ×${fl}</span></div></header><main>`;
+ if(v=="dag"){
+  M.forEach((m,i)=>{h+=`<section><div class="mh"><h3>${m}</h3>${fl1(d[i])?'<span class="fl">Royal Flush!</span>':""}</div>`;
+   d[i].forEach((f,j)=>{h+=`<div class="it"><span>${dots(f)}</span><span class="nm">${f}</span><button data-a="rm:${i}:${j}" aria-label="Verwijder">×</button></div>`});
+   h+=`<button class="add" data-a="add:${i}">+ Voeg toe</button></section>`});
+ }else{
+  h+=`<section><table><tr><th>Dag</th>${C.map(c=>`<th><i class="dot d-${c[0]}"></i></th>`).join("")}<th>RF</th></tr>`;
+  for(let i=6;i>=0;i--){const x=new Date(cur);x.setDate(x.getDate()-i);const [t,f]=tally(peek(iso(x)));
+   h+=`<tr><td><button data-a="go:${iso(x)}">${x.toLocaleDateString("nl-BE",{weekday:"short",day:"numeric"})}</button></td>${C.map(c=>{const s=st(c,t[c[0]]);return `<td class="${s<0?"":SC[s]}">${t[c[0]]}</td>`}).join("")}<td>${f}</td></tr>`}
+  h+=`</table></section><div style="font-size:12px;color:var(--mu)">Week eindigt op de gekozen dag. Tik op een dag om die te openen.</div>`;
+ }
+ h+=`<details><summary>Back-up</summary><div><button class="btn" data-a="exp">Toon back-up</button><button class="btn" data-a="imp">Herstel uit tekst</button> <span>${msg}</span></div><textarea id="bk" placeholder="Back-up (JSON) hier kopiëren of plakken"></textarea></details></main>`;
+ document.getElementById("app").innerHTML=h;
+}
+let pick=-1,mg=false;
+const af=()=>`<div class="af"><input id="nf" type="text" placeholder="Nieuw product" autocomplete="off"><div class="cs">${C.map(c=>`<label class="ch"><input type="checkbox" class="cb" value="${c[0]}"><i class="dot d-${c[0]}"></i>${c[1].split(" ")[0]}</label>`).join("")}</div><button class="btn" data-a="new">Voeg toe aan lijst</button> <span id="nm2" style="font-size:13px;color:var(--bad)"></span></div>`;
+function list(q){q=(q||"").toLowerCase();let h="",last="";F.forEach((f,i)=>{if(q&&!f[0].toLowerCase().includes(q))return;const g=f[1][0];if(g!=last){last=g;h+=`<h4>${C.find(c=>c[0]==g)[1]}</h4>`}h+=mg?`<div class="mr"><span>${dots(f[0])}${f[0]}</span><button data-a="del:${i}" aria-label="Verwijder uit lijst">×</button></div>`:`<button data-a="p:${i}">${dots(f[0])}${f[0]}</button>`});return h||"<p>Niets gevonden.</p>"}
+function sheet(){document.getElementById("sheet").innerHTML=pick<0?"":`<div class="ov" data-a="close"><div class="pn" data-keep="1"><div class="ph"><input id="q" type="search" placeholder="Zoek in ${M[pick]}…" autocomplete="off"><button data-a="mg" class="btn">${mg?"Klaar":"Beheer"}</button><button data-a="close" class="btn">Sluit</button></div>${mg?af():""}<div class="ls" id="ls">${list()}</div></div></div>`}
+document.addEventListener("input",e=>{if(e.target.id=="q")document.getElementById("ls").innerHTML=list(e.target.value)});
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-a]");if(!el)return;if(el.classList.contains("ov")&&e.target.closest(".pn"))return;
+ const [a,x,y]=el.dataset.a.split(":"),k=iso(cur);
+ if(a=="prev"||a=="next")cur.setDate(cur.getDate()+(a=="next"?1:-1));
+ else if(a=="t")v=x;
+ else if(a=="go"){cur=new Date(el.dataset.a.slice(3)+"T12:00:00");v="dag"}
+ else if(a=="add"){pick=+x;sheet();return}
+ else if(a=="mg"){mg=!mg;sheet();return}
+ else if(a=="del"){const f=F.splice(+x,1)[0];GONE[f[0]]=f[1];saveL();sheet();return}
+ else if(a=="new"){const nm=document.getElementById("nf").value.trim(),fs=[...document.querySelectorAll(".cb:checked")].map(b=>b.value).sort((p,q)=>"GRBYW".indexOf(p)-"GRBYW".indexOf(q)).join(""),m2=document.getElementById("nm2");
+  if(!nm||!fs){m2.textContent="Geef een naam en minstens één kleur.";return}
+  if(F.some(f=>f[0].toLowerCase()==nm.toLowerCase())){m2.textContent="Staat al in de lijst.";return}
+  F.push([nm,fs]);F.sort((p,q)=>"GRBYW".indexOf(p[1][0])-"GRBYW".indexOf(q[1][0]));delete GONE[nm];saveL();sheet();return}
+ else if(a=="close"){pick=-1;mg=false;sheet();return}
+ else if(a=="p"){S[k]=peek(k).map(m=>m.slice());S[k][pick].push(F[+x][0]);save();pick=-1;sheet()}
+ else if(a=="rm"){S[k]=peek(k).map(m=>m.slice());S[k][+x].splice(+y,1);save()}
+ else if(a=="exp"){render();document.getElementById("bk").value=JSON.stringify({d:S,l:{list:F,gone:GONE}});document.querySelector("details").open=true;return}
+ else if(a=="imp"){try{const o=JSON.parse(document.getElementById("bk").value);if(!o||typeof o!="object")throw 0;if(o.d){S=o.d;if(o.l&&o.l.list){F.splice(0,F.length,...o.l.list);GONE=o.l.gone||{};saveL()}}else S=o;save();msg="Hersteld."}catch(err){msg="Ongeldige back-up."}}
+ render();if(a=="imp")document.querySelector("details").open=true;
+});
+render();
+</script></body></html>
