@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="dark"><head><meta charset="utf-8"><title>Eetdagboek</title>
+<meta name="claude:search" content="Mobile food diary. Log meals and snacks by picking from a food list; foods are automatically counted per color. Shows daily progress rings with green, orange and red status, a Royal Flush counter and a week overview. The food list can be edited by adding or removing foods and choosing their colors. Dark or light (switchable), rounded health-app look with gradients and large progress rings that stay fixed above a scrolling diary; tap a ring for details about that food group. Congratulation or warning popups appear when targets are reached or exceeded, with a crown popup for a Royal Flush. Colour-coded nutrition tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15161b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SAMDiet"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--ln:#e1e5ea;--g:#00a651;--r:#e02020;--b:#1e78d2;--y:#f5b800;--w:#9aa0a6;--ok:#2e9e4f;--wa:#f08c00;--bad:#e03131;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161b;--card:#262932;--tx:#f4f5f7;--mu:#8e93a3;--ln:#363a47;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161b;--card:#262932;--tx:#f4f5f7;--mu:#8e93a3;--ln:#363a47;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;max-width:520px;margin:0 auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:10px 14px 8px;border-bottom:1px solid var(--ln)}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.nav button{font-size:26px;width:44px;height:40px}
+.nav b{text-transform:capitalize}
+.rings{display:flex;justify-content:space-between;margin:6px 0 4px}
+.rg{text-align:center;font-size:11px;color:var(--mu)}
+.ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--s) calc(var(--p)*1%),var(--ln) 0);display:grid;place-items:center;position:relative;margin:0 auto 3px}
+.ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--bg)}
+.ring span{position:relative;font-weight:700;font-size:15px;color:var(--tx)}.ring small{font-weight:400;color:var(--mu);font-size:11px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;vertical-align:baseline;border:1px solid var(--ln)}
+.d-G{background:var(--g)}.d-R{background:var(--r)}.d-B{background:var(--b)}.d-Y{background:var(--y)}.d-W{background:var(--w)}
+.sub{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.tabs button{padding:5px 12px;border-radius:14px;font-size:14px;color:var(--mu)}.tabs .on{background:var(--card);color:var(--tx);font-weight:600;box-shadow:0 0 0 1px var(--ln)}
+.fl{background:#7030a0;color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600}
+main{padding:10px 14px 40px}
+section{background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--ln)}
+.mh{display:flex;justify-content:space-between;align-items:center}h3{margin:0 0 4px;font-size:15px}
+.it{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--ln)}.it .nm{flex:1}.it button{font-size:22px;color:var(--mu);width:36px;height:30px}
+.add{width:100%;text-align:left;color:var(--b);font-weight:600;padding:9px 0 3px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--ln)}td:first-child,th:first-child{text-align:left}
+td.ok{background:var(--ok);color:#fff}td.wa{background:var(--wa);color:#000}td.bad{background:var(--bad);color:#fff}
+details{margin-top:14px;font-size:14px;color:var(--mu)}textarea{width:100%;height:90px;box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-radius:8px;margin:6px 0}
+.btn{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:7px 12px;margin-right:6px;color:var(--tx)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end}
+.pn{background:var(--card);width:100%;max-width:520px;margin:0 auto;height:82%;border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+.ph{display:flex;gap:8px;align-items:center;padding:12px}.ph input{flex:1;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx)}
+.ls{overflow:auto;flex:1;padding:0 12px 12px}.ls h4{margin:12px 0 2px;font-size:12px;text-transform:uppercase;color:var(--mu)}
+.ls button{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--ln)}
+.mr{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--ln)}.ls .mr button{width:44px;display:block;border:0;padding:6px 0;font-size:22px;color:var(--bad);text-align:center}
+.af{padding:0 12px 10px;border-bottom:1px solid var(--ln)}.af #nf{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);margin-bottom:6px}.cs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ch{display:flex;align-items:center;gap:4px;border:1px solid var(--ln);border-radius:14px;padding:5px 9px;font-size:14px}
+header{position:static;background:none;border:0;padding:14px 16px 4px}
+.nav button{font-size:24px}.nav b{order:1;flex:1;font-size:26px;font-weight:700}.nav button:first-child{order:2}.nav button:last-child{order:3}
+.rings{background:var(--card);border-radius:26px;padding:18px 4px 12px;flex-wrap:wrap;justify-content:center;row-gap:16px;box-shadow:0 8px 24px rgba(0,0,0,.28);margin:10px 0}
+.rg{width:33.33%;font-size:15px;color:var(--tx);cursor:pointer}
+.rings .ring{width:100px;height:100px;margin-bottom:8px}.rings .ring::before{inset:12px}.rings .ring span{font-size:30px}.rings .ring small{font-size:14px}
+.sub{justify-content:center}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);border-radius:30px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:6;display:flex;gap:4px}
+.tabs button{padding:10px 26px;border-radius:24px;font-size:15px}.tabs .on{background:var(--ln);box-shadow:none}
+main{padding:6px 16px 110px}
+section{border-radius:22px;border:0;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:14px 16px}
+.info p{margin:8px 0;line-height:1.4}
+html{background:radial-gradient(130% 55% at 50% 0%,#2a2c38 0%,#15161b 65%);height:100%;overflow:hidden}
+body{background:none;height:100%;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column}
+:root{--ok:#34c76f;--wa:#ff9f2e;--bad:#ff5a52}
+header{position:relative;z-index:5;flex:none;padding:10px 16px 8px;box-shadow:0 14px 18px -14px rgba(0,0,0,.7)}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 110px}
+.rings{margin:6px 0 0;padding:14px 4px 8px;row-gap:8px;background:linear-gradient(155deg,#343744,#262932 55%,#202229);box-shadow:0 12px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+section{background:linear-gradient(155deg,#323543,#262932 55%,#202229);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
+.rings .ring{width:88px;height:88px;background:conic-gradient(color-mix(in srgb,var(--s) 35%,#000),var(--s) calc(var(--p)*1%),#14151a 0);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--s) 50%,transparent))}
+.rings .ring::before{inset:10px;background:radial-gradient(circle at 30% 25%,#33364a,#1a1b21);box-shadow:inset 0 3px 8px rgba(0,0,0,.65)}
+.rings .ring span{font-size:26px}.rg{font-size:13px}
+.ring.fx{--s:#b56cff;background:conic-gradient(#6f3ad6,#c77dff,#6f3ad6)!important}
+.tabs{background:linear-gradient(155deg,#3a3e4d,#262932);box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)}
+.tabs .on{background:linear-gradient(155deg,#4a4f63,#363a49)}
+.pn{background:linear-gradient(170deg,#30333f,#1f2128);box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+.fl{background:linear-gradient(135deg,#9b5de5,#6f3ad6)}
+:root[data-theme="dark"]{--tx:#f7f8fb;--mu:#c3c8d4}
+.nav b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none}.nav b::first-letter{text-transform:uppercase}
+.rings .ring{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--s) 75%,transparent))}
+.rings .ring span{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}.rings .ring small{color:inherit;opacity:.85}
+.kG .ring::before{background:radial-gradient(circle at 30% 25%,#35d98a,#00833d)}
+.kR .ring::before{background:radial-gradient(circle at 30% 25%,#ff6b6b,#b80f0f)}
+.kB .ring::before{background:radial-gradient(circle at 30% 25%,#5aa9ff,#1558a6)}
+.kY .ring::before{background:radial-gradient(circle at 30% 25%,#ffd84d,#d99a00)}
+.kW .ring::before{background:radial-gradient(circle at 30% 25%,#f4f5f8,#a4a9b6)}
+.ring.fx::before{background:radial-gradient(circle at 30% 25%,#a77bff,#5a2bc4)}
+.kY .ring span,.kW .ring span{color:#1b1f24;text-shadow:none}
+.rg{color:#f2f4f8;font-weight:600}
+section,.ls button,.ls p,.it .nm,.mr span,th{color:#f2f4f8}
+.ls h4{color:#c3c8d4}::placeholder{color:#a9afbd}
+table{border-collapse:separate;border-spacing:4px}
+td,th{border:0;border-radius:10px;background:linear-gradient(135deg,#3a3e4d,#2b2e39);box-shadow:0 3px 8px rgba(0,0,0,.35)}
+td:first-child,th{background:none;box-shadow:none}th .dot{width:14px;height:14px}
+td button{color:#f2f4f8;font-weight:600}
+td.ok{background:linear-gradient(135deg,#3bd47f,#1c9650)}td.wa{background:linear-gradient(135deg,#ffb84d,#f08c00)}td.bad{background:linear-gradient(135deg,#ff7a72,#d63a33)}
+td.rf{background:linear-gradient(135deg,#a77bff,#5a2bc4);color:#fff}
+:root[data-theme="dark"]{--ln:rgba(0,0,0,.34)}
+.nav b{color:#c3c8d4}
+.rings{box-shadow:0 12px 28px rgba(0,0,0,.5)}section{box-shadow:0 10px 24px rgba(0,0,0,.45)}.tabs{box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.btn{background:linear-gradient(155deg,#3d4152,#2b2e39);border:0;border-radius:20px;padding:9px 16px;color:#f2f4f8;font-weight:600;box-shadow:0 5px 14px rgba(0,0,0,.45)}
+.af .btn{background:linear-gradient(135deg,#3b8ee8,#1558a6)}
+.ph input,.af #nf{background:#1b1c22;border:0;border-radius:14px;color:#f2f4f8;box-shadow:inset 0 2px 6px rgba(0,0,0,.55)}
+.ch{color:#c3c8d4;background:linear-gradient(155deg,#343744,#2a2c37);border:0;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.pov{align-items:center;justify-content:center;z-index:30;padding:20px}.pc{background:linear-gradient(160deg,#363a49,#22242d);border-radius:26px;padding:24px 22px 20px;text-align:center;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.6)}.pc h3{font-size:20px;margin:6px 0;color:#f7f8fb}.pc p{color:#c3c8d4;line-height:1.4;margin:6px 0 16px}.pe{font-size:54px}
+.rings .ring::before{inset:6px}
+.nav button:not(.sw){width:36px}
+.nav .sw{order:4;display:flex;width:auto;height:30px;border-radius:15px;padding:3px;gap:2px;margin-left:6px;background:linear-gradient(155deg,#1b1c22,#2a2c37);box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+.sw span{width:28px;height:24px;border-radius:12px;font-size:14px;display:grid;place-items:center;opacity:.45}.sw .on{opacity:1;background:linear-gradient(155deg,#4a4f63,#363a49);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.mn{position:relative;overflow:hidden;padding:16px 18px 14px 22px}.mn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(#35d98a,#3b8ee8)}.mn h3{font-size:18px}
+.sn{margin-left:18px;padding:8px 14px;margin-bottom:8px}.sn h3{font-size:13px;font-weight:500;color:var(--mu)}.sn .it{padding:5px 0}.sn .add{padding:4px 0 0;font-size:14px}
+.ls button.sel{background:rgba(59,142,232,.18);border-radius:10px;padding-left:8px;padding-right:8px}.ck{margin-left:auto;opacity:0}.sel .ck{opacity:1;color:#35d98a}
+.sb{padding:10px 14px 12px}.sb .btn{width:100%;padding:13px;background:linear-gradient(135deg,#3b8ee8,#1558a6);color:#fff}.sb .btn:disabled{opacity:.45}
+.rf2{align-items:flex-start;gap:12px}.rf2 span:last-child{text-align:right;color:var(--mu);font-size:13px}
+:root[data-theme="light"]{background:radial-gradient(130% 55% at 50% 0%,#fff 0%,#e8ebf2 70%)}
+:root[data-theme="light"] :is(.rings,section){background:linear-gradient(155deg,#fff,#eef1f7);box-shadow:0 8px 22px rgba(40,50,80,.14)}
+:root[data-theme="light"] .rings .ring{background:conic-gradient(color-mix(in srgb,var(--s) 35%,#000),var(--s) calc(var(--p)*1%),#d6dae4 0)}
+:root[data-theme="light"] :is(.rg,section,.ls button,.ls p,.it .nm,.mr span,th,td button,.pc h3){color:#1b1f24}
+:root[data-theme="light"] :is(.ls h4,.pc p,.ch,.nav b){color:#5d6472}
+:root[data-theme="light"] .tabs{background:linear-gradient(155deg,#fff,#eceff5);box-shadow:0 8px 22px rgba(40,50,80,.2)}
+:root[data-theme="light"] .tabs .on{background:linear-gradient(155deg,#dfe3ec,#cfd5e2)}
+:root[data-theme="light"] .btn{background:linear-gradient(155deg,#fff,#e8ebf2);color:#1b1f24;box-shadow:0 4px 10px rgba(40,50,80,.18)}
+:root[data-theme="light"] :is(.af,.sb) .btn{background:linear-gradient(135deg,#3b8ee8,#1558a6);color:#fff}
+:root[data-theme="light"] :is(.ph input,.af #nf){background:#e9ecf3;color:#1b1f24;box-shadow:inset 0 2px 5px rgba(40,50,80,.18)}
+:root[data-theme="light"] .ch{background:linear-gradient(155deg,#fff,#eceff5);box-shadow:0 3px 8px rgba(40,50,80,.14)}
+:root[data-theme="light"] :is(.pn,.pc){background:linear-gradient(170deg,#fff,#eef1f7)}
+:root[data-theme="light"] td:not(.ok):not(.wa):not(.bad):not(.rf):not(:first-child){background:linear-gradient(135deg,#fff,#e9ecf3);box-shadow:0 3px 8px rgba(40,50,80,.12)}
+:root[data-theme="light"] header{box-shadow:0 12px 16px -14px rgba(40,50,80,.35)}
+:root[data-theme="light"] .sw{background:linear-gradient(155deg,#dfe3ec,#eef1f7);box-shadow:inset 0 2px 5px rgba(40,50,80,.2)}:root[data-theme="light"] .sw .on{background:#fff;box-shadow:0 2px 6px rgba(40,50,80,.25)}
+
+/* SAMDiet interaction polish */
+button,.rg{ -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+button:focus-visible{outline:2px solid #65a9ff;outline-offset:3px}
+.it{border-radius:10px;transition:background .18s,transform .18s;touch-action:pan-y}
+.it:active{background:rgba(255,255,255,.045)}
+.it .fav{width:30px;font-size:17px;color:#ffc857}
+.it .nm{overflow-wrap:anywhere}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--ln);border-radius:16px;background:linear-gradient(155deg,#3a3e4d,#262932);color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.45);animation:toastIn .2s ease-out}
+.toast span{flex:1;font-size:14px}.toast button{font-weight:700;color:#8ec5ff;padding:6px}
+/* Bewust genieten: duidelijke maar niet-beschamende feedback */
+.pov .pc.sugar-note{border-color:rgba(160,166,180,.35);background:linear-gradient(155deg,#343844,#252832);color:#f1f2f5}
+.sugar-art{width:76px;height:68px;margin:0 auto 8px;display:grid;place-items:center;position:relative;color:#aeb3c0;font-size:37px;filter:grayscale(.8);animation:sugarFloat 2.8s ease-in-out infinite}
+.sugar-art:after{content:"";position:absolute;width:44px;height:2px;background:#aeb3c0;transform:rotate(-28deg);opacity:.8}
+@keyframes sugarFloat{0%,100%{transform:translateY(0) rotate(-2deg);opacity:.82}50%{transform:translateY(-4px) rotate(2deg);opacity:1}}
+.sugar-note h3{color:#e2e4e9}.sugar-note p{color:#c3c7d0}
+:root[data-theme="light"] .pov .pc.sugar-note{background:linear-gradient(155deg,#e9eaf0,#dfe2e9);color:#30343d}
+:root[data-theme="light"] .sugar-note h3,:root[data-theme="light"] .sugar-note p{color:#454b57}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root[data-theme="light"] .toast{background:linear-gradient(155deg,#fff,#e8ebf2);color:#1b1f24}
+.sheet-hint{font-size:12px;color:var(--mu);padding:4px 0 8px}
+.favorite-row{display:flex;align-items:center;gap:8px}
+.favorite-row button:first-child{flex:1}
+.favorite-row .star{width:38px;flex:none;color:#ffc857;font-size:19px}
+
+/* SAMDiet visual refresh: expressive, calm, and motion-conscious */
+:root{--accent:#8f7cff;--surface-glow:rgba(143,124,255,.14)}
+html{scroll-behavior:smooth}
+.rings{position:relative;overflow:hidden;isolation:isolate}
+.rings:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-95px;top:-135px;background:radial-gradient(circle,rgba(117,151,255,.17),transparent 68%);z-index:-1;pointer-events:none}
+.rings:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;left:-90px;bottom:-105px;background:radial-gradient(circle,rgba(83,211,155,.12),transparent 70%);z-index:-1;pointer-events:none}
+.rings .ring{transition:background .55s cubic-bezier(.2,.8,.2,1),transform .25s ease,filter .35s ease;will-change:background}
+.rg{transition:transform .2s ease,opacity .2s ease}
+.rg:active{transform:scale(.96)}
+.rg .ring span{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.rg:hover .ring span{transform:scale(1.06)}
+.nav b{letter-spacing:-.35px}
+.day-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 12px}
+.day-intro .hello{min-width:0}
+.day-intro strong{display:block;font-size:17px;letter-spacing:-.3px}
+.day-intro small{display:block;color:var(--mu);font-size:12px;margin-top:3px}
+.day-art{width:48px;height:48px;flex:none;border-radius:17px;display:grid;place-items:center;font-size:25px;background:linear-gradient(145deg,rgba(115,190,255,.2),rgba(143,124,255,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.12);animation:artFloat 5s ease-in-out infinite}
+@keyframes artFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+.ring-caption{font-size:10px;color:var(--mu);font-weight:500;margin-top:2px}
+section{transition:transform .2s ease,border-color .2s ease}
+.meal-head{display:flex;align-items:center;gap:9px;min-width:0}
+.meal-emoji{width:34px;height:34px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:19px;background:rgba(255,255,255,.075);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.meal-title{min-width:0}
+.meal-title h3{margin:0;font-size:14px}
+.meal-title small{display:block;color:var(--mu);font-size:11px;margin-top:2px}
+.meal-count{font-size:10px;color:var(--mu);border:1px solid var(--ln);border-radius:20px;padding:3px 7px;white-space:nowrap}
+.empty-meal{display:flex;align-items:center;gap:10px;padding:12px 10px;margin:9px 0 4px;border:1px dashed rgba(160,170,195,.25);border-radius:15px;background:rgba(255,255,255,.025)}
+.empty-meal .empty-icon{font-size:23px;opacity:.85}
+.empty-meal span:last-child{font-size:12px;color:var(--mu);line-height:1.35}
+.empty-meal b{display:block;color:var(--tx);font-size:12px;margin-bottom:2px}
+.it{animation:itemIn .24s ease both}
+@keyframes itemIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.add{display:flex;align-items:center;gap:7px;margin-top:4px;padding:9px 10px;border-radius:12px;background:rgba(102,164,255,.075);transition:background .2s,transform .2s}
+.add:active{transform:scale(.985);background:rgba(102,164,255,.14)}
+.add:before{content:"+";width:22px;height:22px;border-radius:8px;display:grid;place-items:center;background:rgba(102,164,255,.17);font-size:17px;line-height:1}
+.day-progress{margin:0 0 12px;padding:12px 14px;border-radius:18px;background:linear-gradient(115deg,rgba(91,190,150,.12),rgba(119,135,255,.09));border:1px solid rgba(145,165,210,.13)}
+.day-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.day-progress-top strong{font-size:13px}
+.day-progress-track{height:6px;border-radius:20px;background:rgba(150,160,185,.2);overflow:hidden;margin-top:9px}
+.day-progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#4ed49b,#72a9ff);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.backup-card{margin-top:18px;padding:16px;border-radius:20px;background:linear-gradient(145deg,rgba(105,135,210,.13),rgba(143,124,255,.09));border:1px solid rgba(145,165,210,.18)}
+.backup-top{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.backup-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:14px;background:rgba(122,153,255,.17);font-size:22px}
+.backup-top h3{font-size:15px;margin:0 0 3px}
+.backup-top p{font-size:11px;color:var(--mu);margin:0}
+.backup-copy{font-size:12px;line-height:1.5;color:var(--mu);margin:8px 0 12px}
+.backup-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.backup-step{display:flex;gap:8px;align-items:flex-start;padding:9px;border-radius:12px;background:rgba(255,255,255,.045);font-size:11px;line-height:1.35;color:var(--mu)}
+.backup-step b{display:block;color:var(--tx);font-size:11px;margin-bottom:2px}
+.backup-step i{font-style:normal;font-size:17px}
+.backup-actions{display:flex;gap:8px;flex-wrap:wrap}
+.backup-actions .btn{flex:1;min-width:125px;margin:0;padding:10px 12px;border-radius:12px;font-size:12px;font-weight:650}
+.backup-actions .primary{background:linear-gradient(135deg,#668fff,#8069dc);border:0;color:white;box-shadow:0 5px 14px rgba(90,110,210,.2)}
+.backup-note{font-size:10px;line-height:1.4;color:var(--mu);margin-top:10px}
+.backup-tools{margin-top:10px}
+.backup-tools summary{font-size:12px;color:var(--mu);cursor:pointer;padding:7px 0}
+.backup-tools textarea{min-height:100px;font-size:11px;padding:9px}
+.backup-status{font-size:11px;color:#75d7a4;margin-top:7px;min-height:14px}
+.week-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:14px;border-radius:18px;background:linear-gradient(120deg,rgba(115,151,255,.14),rgba(86,207,160,.1))}
+.week-hero b{font-size:14px}.week-hero span{display:block;font-size:11px;color:var(--mu);margin-top:3px}
+:root[data-theme="light"] .empty-meal,:root[data-theme="light"] .backup-step{background:rgba(40,55,90,.035)}
+:root[data-theme="light"] .backup-card{background:linear-gradient(145deg,#edf2ff,#f3efff);border-color:#e0e5f5}
+:root[data-theme="light"] .day-progress{background:linear-gradient(115deg,#e9f8f0,#eef2ff);border-color:#e1e9f1}
+@media(max-width:370px){.rings .ring{width:76px;height:76px}.rings .rg{font-size:11px}.backup-steps{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.day-art{animation:none}}
+
+
+/* SAMDiet refinements: clear meal actions, settings, ring feedback and data-based weekly insights */
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+.rings .ring{--p:0;transition:--p .85s cubic-bezier(.18,.75,.22,1),filter .45s ease,transform .35s ease}
+.rings .ring.changed{animation:ringAdded .95s cubic-bezier(.2,.8,.22,1),ringFill .82s ease-out}
+.rings .ring.changed span{animation:ringNumber .75s ease}
+@keyframes ringAdded{0%{transform:scale(1);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--s) 45%,transparent))}35%{transform:scale(1.13);filter:drop-shadow(0 0 18px var(--s))}70%{transform:scale(.985)}100%{transform:scale(1);filter:drop-shadow(0 0 9px color-mix(in srgb,var(--s) 75%,transparent))}}
+@keyframes ringFill{from{--p:var(--from)}to{--p:var(--target)}}
+@keyframes ringNumber{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
+.add{margin-top:8px}.settings-btn{font-size:19px!important;width:36px!important;height:38px!important;border-radius:12px;background:rgba(145,155,190,.12);margin-right:5px}.nav .settings-btn{order:2}.nav .sw{order:3}.nav button:first-child{order:0}.nav button:last-child{order:4}.nav .settings-btn:active,.nav .sw:active{transform:scale(.92)}
+.week-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.week-summary>div{display:flex;flex-direction:column;align-items:center;padding:11px 5px;border-radius:15px;background:rgba(140,155,190,.09)}.week-summary strong{font-size:21px;letter-spacing:-.5px}.week-summary small{font-size:10px;color:var(--mu);margin-top:2px}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px}.section-title b{font-size:14px}.section-title small{font-size:10px;color:var(--mu)}
+.week-chart{height:105px;display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:7px;padding:4px 2px 0}.week-bar-wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;padding:0 1px}.week-bar-total{font-size:10px;color:var(--mu);font-variant-numeric:tabular-nums}.week-bar{width:min(100%,25px);min-height:3px;border-radius:8px 8px 4px 4px;overflow:hidden;display:flex;flex-direction:column-reverse;background:rgba(150,160,185,.12);transition:height .4s ease}.week-bar i{display:block;width:100%;min-height:2px}.week-bar-wrap small{font-size:10px;color:var(--mu);text-transform:capitalize}.week-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.week-legend span{font-size:10px;color:var(--mu);white-space:nowrap}.week-table-wrap{overflow-x:auto}.week-table-wrap table{font-size:12px;min-width:100%}.week-table-wrap th,.week-table-wrap td{padding:7px 3px}.week-table-wrap td.ok,.week-table-wrap td.wa,.week-table-wrap td.bad{border-radius:5px}
+.insights{background:linear-gradient(145deg,rgba(115,151,255,.12),rgba(86,207,160,.09))}.trend-summary{font-size:12px;line-height:1.5;color:var(--mu);margin:0 0 10px}.insight-card{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--ln)}.insight-icon{width:32px;height:32px;flex:none;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-size:17px}.insight-card b{font-size:12px}.insight-card p{font-size:11px;line-height:1.45;color:var(--mu);margin:4px 0 0}.week-footnote{font-size:10px;line-height:1.45;color:var(--mu);padding:0 3px}
+.settings-heading{display:flex;align-items:center;gap:13px;padding:6px 3px 14px}.settings-illustration{width:54px;height:54px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(145deg,rgba(105,135,210,.2),rgba(143,124,255,.17));font-size:28px}.settings-heading h2{font-size:19px;margin:0 0 3px}.settings-heading p{font-size:12px;color:var(--mu);margin:0}.settings-backup{margin-top:0}.backup-explain{display:grid;gap:9px;margin:12px 0}.backup-explain>div{padding:11px 12px;border-radius:13px;background:rgba(255,255,255,.045)}.backup-explain b{display:block;font-size:12px;margin-bottom:3px}.backup-explain span{display:block;color:var(--mu);font-size:11px;line-height:1.4}.settings-note p{font-size:12px;color:var(--mu);line-height:1.5}
+:root[data-theme="light"] .backup-explain>div,:root[data-theme="light"] .week-summary>div{background:rgba(40,55,90,.045)}
+@media(prefers-reduced-motion:reduce){.rings .ring,.rings .ring.changed,.rings .ring.changed span{animation:none!important;transition:none!important}}
+
+</style></head><body><div id="app"></div><div id="sheet"></div><div id="pop"></div><div id="toast" aria-live="polite"></div>
+<script>
+const C=[["G","Groen","g",4,"min"],["R","Rood","r",2,"min"],["B","Blauw","b",5,"min"],["Y","Geel","y",1,"max"],["W","Wit / Grijs","w",null,null]];
+const M=["Ontbijt","Tussendoortje 1","Lunch","Tussendoortje 2","Avondmaaltijd","Tussendoortje 3"];
+const F=("Groenten|G;Soep|G;Fruit|G;Gedroogd fruit|G;Volkoren graanproducten (> 6g vezels/100g)|R;Aardappelen|R;Zoete aardappel|R;Havervlokken|R;Quinoa|R;Bulgur|R;Volkoren pasta|R;Peulvruchten|RB;Spliterwten|R;Kidney bonen|R;Edamebonen|R;Kikkererwten|R;"+
+"Zuivel (inclusief pudding of chocomelk)|B;Ei|B;Mager vlees|B;Vis|B;Soja|B;Veggieproducten (> 10g eiwit/100g)|B;Makreel (vette vis)|BY;Sardienen (vette vis)|BY;Zalm (vette vis)|BY;"+
+"Noten|Y;Pitten|Y;Zaden|Y;Pindakaas|Y;Avocado|Y;Tapenades|Y;Pesto|Y;Mayonaise|Y;Vinaigrette|Y;"+
+"Koek|W;Snoep|W;Gebak|W;Chocolade|W;Chips|W;Gefrituurde producten|W;Vette charcuterie|W;Puree|W;Appelmoes|W;Witte rijst|W;Bruine rijst|W;Witte pistolets|W;Bruine pistolets|W;Frisdrank|W;Alcohol|W;Fruitsap|W;Confituur|W;Choco|W;Peperkoek|W").split(";").map(s=>s.split("|"));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let GONE={};
+try{const L=JSON.parse(localStorage.getItem("eetdagboek_list")||"null");if(L&&L.list){F.splice(0,F.length,...L.list);GONE=L.gone||{}}}catch(e){}
+let flag={};
+const mkflag=()=>{flag=Object.assign({},GONE,Object.fromEntries(F))};mkflag();
+const saveL=()=>{mkflag();try{localStorage.setItem("eetdagboek_list",JSON.stringify({list:F,gone:GONE}))}catch(e){}};
+let S={};try{S=JSON.parse(localStorage.getItem("eetdagboek")||"{}");if(!S||typeof S!=="object"||Array.isArray(S))S={}}catch(e){}
+let favorites=[];try{favorites=JSON.parse(localStorage.getItem("samdiet_favorites")||"[]");if(!Array.isArray(favorites))favorites=[]}catch(e){favorites=[]}
+let recent=[];try{recent=JSON.parse(localStorage.getItem("samdiet_recent")||"[]");if(!Array.isArray(recent))recent=[]}catch(e){recent=[]}
+let undoAction=null,toastTimer=null;
+const savePrefs=()=>{try{localStorage.setItem("samdiet_favorites",JSON.stringify(favorites));localStorage.setItem("samdiet_recent",JSON.stringify(recent))}catch(e){}};
+function toast(message,actionLabel,action){const host=document.getElementById("toast");if(!host)return;host.innerHTML=`<div class="toast"><span>${esc(message)}</span>${actionLabel?`<button data-a="${action}">${esc(actionLabel)}</button>`:""}</div>`;clearTimeout(toastTimer);if(!actionLabel)toastTimer=setTimeout(()=>host.innerHTML="",3200)}
+function rememberFoods(names){const incoming=[...new Set(names.filter(Boolean))];recent=[...incoming,...recent.filter(n=>!incoming.includes(n))].slice(0,12);savePrefs()}
+function backupPayload(){return {version:2,createdAt:new Date().toISOString(),d:S,l:{list:F,gone:GONE},preferences:{favorites,recent,theme:document.documentElement.dataset.theme||"dark"}}}
+function downloadBackup(){const blob=new Blob([JSON.stringify(backupPayload(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`samdiet-backup-${iso(new Date())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Back-up gedownload. Bewaar het bestand op een veilige plek.")}
+function restoreBackupText(raw){const o=JSON.parse(raw);if(!o||typeof o!=="object"||Array.isArray(o))throw new Error("Ongeldig bestand");const candidate=o.d||o;if(typeof candidate!=="object"||Array.isArray(candidate))throw new Error("Ongeldig dagboek");for(const [date,meals] of Object.entries(candidate)){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(meals)||meals.length!==6||!meals.every(m=>Array.isArray(m)&&m.every(f=>typeof f==="string"&&f.length<200)))throw new Error("Ongeldige daggegevens")};if(o.l&&o.l.list){if(!Array.isArray(o.l.list)||!o.l.list.every(f=>Array.isArray(f)&&typeof f[0]==="string"&&f[0].length<200&&typeof f[1]==="string"&&/^[GRBYW]+$/.test(f[1])))throw new Error("Ongeldige productlijst");if(o.l.gone&&(typeof o.l.gone!=="object"||Array.isArray(o.l.gone)))throw new Error("Ongeldige productgegevens")};S=candidate;if(o.l&&o.l.list){F.splice(0,F.length,...o.l.list);GONE=o.l.gone||{};saveL()}if(o.preferences){if(Array.isArray(o.preferences.favorites))favorites=o.preferences.favorites.filter(x=>typeof x==="string");if(Array.isArray(o.preferences.recent))recent=o.preferences.recent.filter(x=>typeof x==="string");if(["dark","light"].includes(o.preferences.theme)){document.documentElement.dataset.theme=o.preferences.theme;try{localStorage.setItem("eetdagboek_theme",o.preferences.theme)}catch(e){}}savePrefs()}save();return true}
+
+const save=()=>{try{localStorage.setItem("eetdagboek",JSON.stringify(S))}catch(e){}};
+const iso=d=>d.toLocaleDateString("sv");
+let cur=new Date(),v="dag",msg="",returnView="dag",ringChanged=new Set(),ringFrom={};
+const peek=k=>S[k]||[[],[],[],[],[],[]];
+const dots=f=>(flag[f]||"").split("").map(c=>`<i class="dot d-${c}"></i>`).join("");
+const fl1=m=>{const s=new Set();m.forEach(f=>(flag[f]||"").split("").forEach(c=>s.add(c)));s.delete("W");return s.size>=3};
+function tally(d){const n={G:0,R:0,B:0,Y:0,W:0};let fl=0;d.forEach(m=>{m.forEach(f=>(flag[f]||"").split("").forEach(c=>n[c]++));if(fl1(m))fl++});return[n,fl]}
+const st=(c,n)=>c[3]==null?-1:c[4]=="min"?(n>=c[3]?0:n==c[3]-1?1:2):(n<=c[3]?0:n==c[3]+1?1:2);
+const SC=["ok","wa","bad"];
+
+function weekRecords(endDate){const rows=[];for(let i=6;i>=0;i--){const date=new Date(endDate);date.setDate(date.getDate()-i);const key=iso(date),foods=peek(key),[counts,flush]=tally(foods);rows.push({date,key,counts,flush,logged:foods.reduce((n,m)=>n+m.length,0),foods});}return rows}
+function weeklyView(endDate){
+ const rows=weekRecords(endDate),active=rows.filter(r=>r.logged>0),avg=(arr,id)=>arr.reduce((n,r)=>n+r.counts[id],0)/Math.max(1,arr.length);
+ const max=Math.max(1,...rows.map(r=>C.filter(c=>c[0]!=="W").reduce((n,c)=>n+r.counts[c[0]],0)));
+ let chart='<div class="week-chart" role="img" aria-label="Geregistreerde categorieën per dag">';
+ rows.forEach(r=>{const parts=C.filter(c=>c[0]!=="W").map(c=>({id:c[0],n:r.counts[c[0]],color:`var(--${c[2]})`})).filter(x=>x.n),sum=parts.reduce((n,x)=>n+x.n,0),height=Math.max(3,Math.round(sum/max*64));chart+=`<button class="week-bar-wrap" data-a="go:${r.key}" aria-label="${r.date.toLocaleDateString("nl-BE",{weekday:"long"})}: ${r.logged} producten"><span class="week-bar-total">${r.logged||"·"}</span><span class="week-bar" style="height:${height}px">${parts.map(x=>`<i style="height:${Math.max(3,x.n/Math.max(1,sum)*height)}px;background:${x.color}"></i>`).join("")}</span><small>${r.date.toLocaleDateString("nl-BE",{weekday:"short"})}</small></button>`});chart+='</div><div class="week-legend">'+C.filter(c=>c[0]!=="W").map(c=>`<span><i class="dot d-${c[0]}"></i>${NM[c[0]]}</span>`).join("")+'</div>';
+ const first=rows.slice(0,3).filter(r=>r.logged),last=rows.slice(4,7).filter(r=>r.logged),changes=C.filter(c=>c[0]!=="W").map(c=>({id:c[0],delta:avg(last,c[0])-avg(first,c[0])})).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
+ let trend=active.length<3?'Er zijn nog weinig dagen ingevuld om een betrouwbare weektrend te tonen. Blijf je eetmomenten registreren; dan wordt dit overzicht persoonlijker.':active.length>=4&&first.length>0&&last.length>0&&Math.abs(changes[0]?.delta||0)>=.5?`In de laatste drie dagen registreerde je gemiddeld ${Math.abs(changes[0].delta).toFixed(1).replace('.',',')} porties ${NM[changes[0].id].toLowerCase()} per dag ${changes[0].delta>0?'meer':'minder'} dan in de eerste drie dagen.`:'Je registratie bleef deze week vrij gelijkmatig. Hieronder zie je waar je doelen vaker of minder vaak werden gehaald.';
+ let insights=[];
+ C.filter(c=>c[3]!=null).forEach(c=>{const hit=active.filter(r=>st(c,r.counts[c[0]])===0).length;if(c[4]==='min'&&active.length>=3&&hit<=Math.ceil(active.length*.6))insights.push({icon:c[0]==='G'?'🌿':c[0]==='R'?'🌾':'💪',title:`${NM[c[0]]}: ${hit}/${active.length} gelogde dagen op doel`,body:`Je haalde het dagdoel voor ${NM[c[0]].toLowerCase()} op ${hit} van de ${active.length} dagen waarop je iets registreerde. Je kunt op een paar eetmomenten bewust ${c[0]==='G'?'een stuk fruit of extra groenten':c[0]==='B'?'een eiwitrijke optie':'een volkoren of peulvruchtenoptie'} toevoegen.`});if(c[4]==='max'){const over=active.filter(r=>r.counts[c[0]]>c[3]).length;if(over>=2)insights.push({icon:'⚖️',title:`Vetten boven richtwaarde op ${over} dagen`,body:'Bekijk welke producten op die dagen terugkomen. Afwisseling tussen noten, zaden, avocado en andere keuzes kan helpen om je eetpatroon gevarieerd te houden.'})}});
+ const breakfasts={};rows.forEach(r=>r.foods[0].forEach(name=>breakfasts[name]=(breakfasts[name]||0)+1));const repeated=Object.entries(breakfasts).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1])[0];
+ if(repeated){const [name,days]=repeated;if((flag[name]||'').includes('Y')){const breakfastLogged=rows.filter(r=>r.foods[0].length),withItem=breakfastLogged.filter(r=>r.foods[0].includes(name)),without=breakfastLogged.filter(r=>!r.foods[0].includes(name)),a=avg(withItem,'Y'),b=without.length?avg(without,'Y'):null;insights.push({icon:'🥣',title:`Terugkerend bij je ontbijt: ${esc(name)}`,body:`Je noteerde dit product op ${days} van de 7 ochtenden. Op die dagen registreerde je gemiddeld ${a.toFixed(1).replace('.',',')} porties Vetten.${b===null?'':` Op dagen zonder dit product was dat ${b.toFixed(1).replace('.',',')}.`} Dit is alleen een patroon in je log, geen bewijs dat één product het verschil veroorzaakt. Varieer gerust eens met fruit of een eiwitrijke optie.`})}}
+ if(!insights.length&&active.length>=3)insights.push({icon:'✨',title:'Je week is mooi in kaart gebracht',body:'Je registratie geeft nog geen opvallende uitschieter. Blijf gevarieerd eten en gebruik de dagweergave om te zien welke producten bijdragen aan je kleuren.'});
+ const sugarDays=active.filter(r=>r.counts.W>0).length;
+ const sugarTotal=active.reduce((n,r)=>n+r.counts.W,0);
+ const sugarFirst=first.reduce((n,r)=>n+r.counts.W,0)/Math.max(1,first.length);
+ const sugarLast=last.reduce((n,r)=>n+r.counts.W,0)/Math.max(1,last.length);
+ if(active.length){
+   const sugarTrend=first.length&&last.length&&Math.abs(sugarLast-sugarFirst)>=.5
+     ? ` In je laatste geregistreerde dagen noteerde je gemiddeld ${Math.abs(sugarLast-sugarFirst).toFixed(1).replace('.',',')} ${sugarLast>sugarFirst?'meer':'minder'} producten uit Bewust genieten per dag dan in het begin van de week.`
+     : '';
+   trend += ` Bewust genieten: ${sugarTotal} product${sugarTotal===1?'':'en'} op ${sugarDays} van je ${active.length} gelogde dagen.${sugarTrend}`;
+   insights.push({icon:'🌫️',title:`Bewust genieten: ${sugarDays}/${active.length} dagen`,body:`Je registreerde ${sugarTotal} product${sugarTotal===1?'':'en'} uit deze groep. Snelle suikers tellen niet mee in je voedingsdoelen en zijn geen noodzakelijke voedingsgroep. Je hoeft ze niet op te nemen in je dagelijkse patroon; af en toe bewust genieten mag ook passen bij mentaal welzijn. Kijk vooral naar je eigen patroon, zonder schuldgevoel.`});
+ }
+ const insightHtml=insights.slice(0,4).map(x=>`<article class="insight-card"><span class="insight-icon">${x.icon}</span><div><b>${x.title}</b><p>${x.body}</p></div></article>`).join('');
+ return `<div class="week-hero"><div><b>Jouw week in beeld</b><span>${rows[0].date.toLocaleDateString('nl-BE',{day:'numeric',month:'short'})} – ${rows[6].date.toLocaleDateString('nl-BE',{day:'numeric',month:'short'})}</span></div><div class="day-art">📈</div></div><section class="week-summary"><div><strong>${active.length}/7</strong><small>dagen gelogd</small></div><div><strong>${rows.reduce((n,r)=>n+r.logged,0)}</strong><small>producten</small></div><div><strong>${rows.reduce((n,r)=>n+r.flush,0)}</strong><small>Royal Flush</small></div></section><section><div class="section-title"><b>Je registratie per dag</b><small>Geregistreerde porties</small></div>${chart}</section><section><div class="section-title"><b>Dagelijkse telling</b><small>Tik op een dag voor details</small></div><div class="week-table-wrap"><table><tr><th>Dag</th>${C.map(c=>`<th><i class="dot d-${c[0]}"></i></th>`).join('')}<th>👑</th></tr>${rows.map(r=>`<tr><td><button data-a="go:${r.key}">${r.date.toLocaleDateString('nl-BE',{weekday:'short',day:'numeric'})}</button></td>${C.map(c=>{const state=st(c,r.counts[c[0]]);return `<td class="${state<0?'':SC[state]}">${r.counts[c[0]]}</td>`}).join('')}<td class="rf">${r.flush}</td></tr>`).join('')}</table></div></section><section class="insights"><div class="section-title"><b>Jouw week in beeld</b><small>Inzichten uit je logboek</small></div><p class="trend-summary">${trend}</p>${insightHtml}</section><p class="week-footnote">Observaties op basis van wat je hebt geregistreerd. Niet-gelogde producten tellen niet mee; verbanden zijn geen oorzaken.</p>`;
+}
+function settingsView(){return `<div class="settings-heading"><span class="settings-illustration">🛡️</span><div><h2>Instellingen</h2><p>Beheer je voorkeuren en bewaar je dagboek veilig.</p></div></div><section class="backup-card settings-backup"><div class="backup-top"><div class="backup-icon">🛟</div><div><h3>Back-up en herstel</h3><p>Jij beheert je eigen kopie van SAMDiet</p></div></div><p class="backup-copy">Je dagboek wordt momenteel lokaal opgeslagen in de browser op dit toestel. Het wordt dus niet automatisch online bewaard of gesynchroniseerd met andere toestellen. Maak een back-up om een aparte kopie te downloaden.</p><div class="backup-explain"><div><b>1. Download een back-up</b><span>Bewaar het JSON-bestand in Bestanden, iCloud Drive of een andere veilige plek.</span></div><div><b>2. Herstel wanneer nodig</b><span>Kies het eerder gedownloade bestand om je dagboek en productlijst terug te zetten.</span></div></div><div class="backup-actions"><button class="btn primary" data-a="downloadBackup">⬇︎ Download back-up</button><button class="btn" data-a="chooseBackup">↥ Herstel back-up</button></div><p class="backup-note">Een herstelactie vervangt de gegevens die nu op dit toestel staan. Download daarom eerst een back-up van je huidige gegevens. Bewaar je back-up apart van je telefoon.</p><details class="backup-tools"><summary>Geavanceerd: back-up als tekst bekijken of plakken</summary><div><button class="btn" data-a="exp">Toon back-uptekst</button><button class="btn" data-a="imp">Herstel uit tekst</button><span class="backup-status">${esc(msg)}</span></div><textarea id="bk" placeholder="Back-uptekst (JSON) verschijnt hier of plak hier een back-up."></textarea></details><input id="backupFile" type="file" accept=".json,application/json" hidden></section><section class="settings-note"><b>Weergave</b><p>Gebruik het maan/zon-icoon bovenaan om te wisselen tussen donkere en lichte modus.</p><button class="btn" data-a="backSettings">Terug naar ${returnView==='week'?'de week':'het dagboek'}</button></section>`}
+
+function render(){
+ const k=iso(cur),d=peek(k),[n,fl]=tally(d),dk=document.documentElement.dataset.theme!="light";
+ const isToday=k==iso(new Date());
+ const lab=v==="instellingen"?"Instellingen":isToday?"Vandaag, "+cur.toLocaleDateString("nl-BE",{day:"numeric",month:"long"}):cur.toLocaleDateString("nl-BE",{weekday:"long",day:"numeric",month:"long"});
+ const logged=d.reduce((sum,m)=>sum+m.length,0),mealCount=d.filter(m=>m.length).length;
+ const goalGroups=C.filter(c=>c[3]!=null).length;
+ const completed=C.filter(c=>c[3]!=null&&st(c,n[c[0]])===0).length;
+ const progress=Math.round(completed/goalGroups*100);
+ let h=`<header><div class="nav"><button data-a="prev" aria-label="Vorige dag" style="${v==="instellingen"?"visibility:hidden":""}">‹</button><b>${lab}</b><button class="settings-btn" data-a="settings" aria-label="Instellingen" title="Instellingen">⚙</button><button class="sw" data-a="th" aria-label="Donker of licht thema"><span class="${dk?"on":""}">🌙</span><span class="${dk?"":"on"}">☀️</span></button><button data-a="next" aria-label="Volgende dag" style="${v==="instellingen"?"visibility:hidden":""}">›</button></div><div class="rings">`;
+ C.forEach(c=>{const s=st(c,n[c[0]]);const p=c[3]==null?0:Math.min(100,n[c[0]]/c[3]*100);
+  h+=`<div class="rg k${c[0]}" data-a="i:${c[0]}"><div class="ring ${ringChanged.has(c[0])?"changed":""}" style="--p:${ringChanged.has(c[0])?(ringFrom[c[0]]??p):p};--from:${ringChanged.has(c[0])?(ringFrom[c[0]]??p):p};--target:${p};--s:var(--${s<0?"w":SC[s]})"><span>${n[c[0]]}${c[3]==null?"":`<small>/${c[3]}</small>`}</span></div>${NM[c[0]]}<div class="ring-caption">${c[3]==null?(c[0]==="W"?"vermijden · bewust genieten":"niet geteld"):s===0?"doel bereikt":c[4]==="max"?"max. "+c[3]:"doel "+c[3]}</div></div>`});
+ h+=`<div class="rg" data-a="rf"><div class="ring fx"><span>${fl}</span></div>Royal Flush<div class="ring-caption">momenten</div></div></div><div class="tabs"><button data-a="t:dag" class="${v=="dag"?"on":""}">Dag</button><button data-a="t:week" class="${v=="week"?"on":""}">Week</button></div></header><main>`;
+ if(v=="dag"){
+  h+=`<div class="day-intro"><div class="hello"><strong>${isToday?"Kleine stappen tellen. 🌿":"Jouw eetdagboek"}</strong><small>${logged?`${logged} producten verdeeld over ${mealCount} eetmomenten`:`Begin rustig: voeg je eerste eetmoment toe.`}</small></div><div class="day-art" aria-hidden="true">${logged?"🥑":"🍽️"}</div></div>`;
+  h+=`<div class="day-progress"><div class="day-progress-top"><strong>Dagelijkse doelen</strong><span>${completed} van ${goalGroups} bereikt · ${progress}%</span></div><div class="day-progress-track"><div class="day-progress-fill" style="width:${progress}%"></div></div></div>`;
+  h+=`<div class="mh" style="margin:2px 2px 8px"><span class="sheet-hint">Veeg links/rechts om van dag te wisselen.</span><button class="btn" data-a="repeat">Herhaal gisteren</button></div>`;
+  M.forEach((m,i)=>{const count=d[i].length;h+=`<section class="${i%2?"sn":"mn"}"><div class="mh"><div class="meal-head"><span class="meal-emoji">${IC[i]}</span><div class="meal-title"><h3>${m}</h3><small>${count?`${count} ${count===1?"product":"producten"} gelogd`:"Nog niets toegevoegd"}</small></div></div><span class="meal-count">${count?count+" items":"Leeg"}</span>${fl1(d[i])?'<span class="fl">👑 Royal Flush!</span>':""}</div>`;
+   d[i].forEach((f,j)=>{h+=`<div class="it"><span>${dots(f)}</span><span class="nm">${esc(f)}</span><button data-a="rm:${i}:${j}" aria-label="Verwijder">×</button></div>`});
+   h+=`<button class="add" data-a="add:${i}">${count?"Voeg nog een product toe":"Voeg product toe"}</button></section>`});
+
+ }else if(v=="week"){
+  h+=weeklyView(cur);
+ }else if(v=="instellingen"){
+  h+=settingsView();
+
+ }
+ h+=`</main>`;
+ document.getElementById("app").innerHTML=h;
+}
+
+let pick=-1,mg=false,info="",sel=[];
+try{const t=localStorage.getItem("eetdagboek_theme");if(t=="light"||t=="dark")document.documentElement.dataset.theme=t}catch(e){}
+const IC=["🍳","🍎","🥗","🥜","🍽️","🍌"],sbt=()=>sel.length?`Voeg ${sel.length} toe`:"Kies producten",bar=()=>{const e=document.getElementById("sb");if(e){e.textContent=sbt();e.disabled=!sel.length}};
+const rfHtml=()=>{const d=peek(iso(cur)),fl=tally(d)[1];
+ const rows=d.map((m,i)=>{const s=new Set();m.forEach(f=>(flag[f]||"").split("").forEach(c=>s.add(c)));s.delete("W");
+  const nd=3-s.size,miss=["G","R","B","Y"].filter(c=>!s.has(c)).map(c=>NM[c]).join(" of ");
+  return `<div class="mr rf2"><span>${M[i]}</span><span>${s.size>=3?"👑 Royal Flush!":m.length?`${s.size} van 3 kleuren. Nog ${nd} ${nd==1?"kleur":"kleuren"} nodig: ${miss}`:"Nog niets gelogd"}</span></div>`}).join("");
+ return `<div class="ov" data-a="close"><div class="pn info"><div class="ph"><h3 style="flex:1;margin:0;font-size:20px">👑 Royal Flush</h3><button class="btn" data-a="close">Sluit</button></div><div class="ls"><p>Je haalt een Royal Flush door in één eetmoment minstens 3 verschillende kleuren te combineren: Vezels, Trage suikers, Eiwitten en Vetten. Snelle suikers tellen niet mee.</p><p><b>Vandaag:</b> ${fl}x Royal Flush${fl?" 🎉":""}</p><h4>Per eetmoment</h4>${rows}</div></div></div>`};
+const NM={G:"Vezels",R:"Trage suikers",B:"Eiwitten",Y:"Vetten",W:"Snelle suikers"},EM={G:"🌱",R:"💪",B:"💧",Y:"🧀"};
+let pq=[];
+function evs(b,a){const nb=b[0],na=a[0];
+ const addedSugar=na.W-nb.W;
+ if(addedSugar>0)pq.push({sugar:1,e:"🍬",t:"Bewust genieten",s:`Je voegde ${addedSugar} product${addedSugar===1?"":"en"} uit Snelle suikers toe. Deze groep telt niet mee en willen we meestal vermijden: je lichaam heeft toegevoegde/snelle suikers niet nodig als aparte voedingsgroep. Maar af en toe bewust genieten mag, ook voor je mentaal welzijn.`});
+ C.forEach(c=>{const g=c[0];
+  if(c[4]=="min"&&nb[g]<c[3]&&na[g]>=c[3]){const l=C.find(z=>z[4]=="min"&&z[0]!=g&&na[z[0]]<z[3]),r=l?l[3]-na[l[0]]:0;
+   pq.push({e:"🎉",t:`Proficiat! Je ring ${NM[g]} is rond. ${EM[g]}`,s:`Je hebt je doel voor ${NM[g]} vandaag bereikt! ${l?`Richt je nu op ${NM[l[0]]}: daar heb je nog ${r} ${r==1?"portie":"porties"} van nodig.`:"Al je minimumdoelen voor vandaag zijn binnen. Top!"}`})}
+  if(c[4]=="max"&&nb[g]<=c[3]&&na[g]>c[3])pq.push({e:"⚠️",t:`Opgelet! Je ring ${NM[g]} loopt over. ${EM[g]}`,s:`Je hebt vandaag al ${na[g]} porties ${NM[g].toLowerCase()} ingenomen en zit boven je limiet van ${c[3]}. Probeer de rest van de dag vette snacks te vermijden en kies iets lichts uit de ring Vezels.`})});
+ if(a[1]>b[1])pq.push({crown:1,t:["Perfect in balans! Jij bent vandaag de enige echte Foodboss.","Missie geslaagd: je dagelijkse voeding is helemaal in evenwicht. Buig voor de Foodboss!","100% in balans! Met deze topscore verover jij vandaag de troon als Foodboss."][Math.floor(Math.random()*3)],s:"Royal Flush: drie kleuren in één maaltijd."})}
+function pop(){const e=pq[0],el=document.getElementById("pop");if(!e){el.innerHTML="";return}
+ const cr='<svg viewBox="0 0 120 92" width="150" height="115"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0a500"/></linearGradient></defs><path d="M12 72 L6 26 L36 48 L60 12 L84 48 L114 26 L108 72 Z" fill="url(#cg)" stroke="#b97a00" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="72" width="96" height="13" rx="4" fill="#e29a00"/><circle cx="6" cy="24" r="6" fill="#ff6b6b"/><circle cx="60" cy="10" r="7" fill="#5aa9ff"/><circle cx="114" cy="24" r="6" fill="#35d98a"/></svg>';
+ el.innerHTML=`<div class="ov pov" data-a="ok"><div class="pc ${e.sugar?"sugar-note":""}">${e.sugar?`<div class="sugar-art" aria-hidden="true">🍬</div>`:e.crown?cr:`<div class="pe">${e.e}</div>`}<h3>${e.t}</h3><p>${e.s}</p><button class="btn" data-a="ok">${e.sugar?"Begrepen":"Top!"}</button></div></div>`}
+const DESC={G:"Groenten, soep en fruit (ook gedroogd fruit).",R:"Volkoren granen, aardappelen, havervlokken en peulvruchten.",B:"Eiwitrijke producten: zuivel, ei, mager vlees, vis, soja en veggieproducten.",Y:"Gezonde vetten: noten, pitten, zaden, avocado, dressings en vette vis.",W:"Bewust genieten: producten met snelle suikers zoals koeken, snoep, frisdrank, fruitsap en chocolade. Deze groep telt niet mee in je voedingsdoelen en is geen noodzakelijke voedingsgroep. We kiezen er meestal liever niet voor, maar af en toe bewust genieten mag welkom zijn voor je mentaal welzijn."};
+const infoHtml=()=>{const c=C.find(z=>z[0]==info),d=peek(iso(cur)),n=tally(d)[0][info],s=st(c,n),mine=[];
+ d.forEach((m,i)=>m.forEach(f=>{if((flag[f]||"").includes(info))mine.push(`${M[i]}: ${esc(f)}`)}));
+ const grp=F.filter(f=>f[1].includes(info)).map(f=>f[0]);
+ return `<div class="ov" data-a="close"><div class="pn info"><div class="ph"><h3 style="flex:1;margin:0;font-size:20px">${NM[info]}</h3><button class="btn" data-a="close">Sluit</button></div><div class="ls"><p>${DESC[info]}</p><p><b>Doel:</b> ${c[4]=="min"?"minstens "+c[3]+"x per dag":c[4]=="max"?"maximaal "+c[3]+"x per dag":"niet geteld"}<br><b>Vandaag:</b> ${n}x${s>=0?" – "+["doel gehaald","net niet (1 ernaast)","ver van het doel (2 of meer ernaast)"][s]:""}</p><h4>Vandaag gelogd</h4>${mine.length?mine.map(t=>`<div class="mr"><span>${t}</span></div>`).join(""):"<p>Nog niets.</p>"}<h4>Producten in deze groep</h4><p>${grp.map(esc).join(", ")}</p></div></div></div>`};
+const af=()=>`<div class="af"><input id="nf" type="text" placeholder="Nieuw product" autocomplete="off"><div class="cs">${C.map(c=>`<label class="ch"><input type="checkbox" class="cb" value="${c[0]}"><i class="dot d-${c[0]}"></i>${NM[c[0]]}</label>`).join("")}</div><button class="btn" data-a="new">Voeg toe aan lijst</button> <span id="nm2" style="font-size:13px;color:var(--bad)"></span></div>`;
+function list(q){q=(q||"").toLowerCase();let h="",last="";const matches=F.map((f,i)=>({f,i})).filter(o=>!q||o.f[0].toLowerCase().includes(q));
+ if(!mg&&!q){const fav=matches.filter(o=>favorites.includes(o.f[0]));const rec=recent.map(n=>matches.find(o=>o.f[0]===n)).filter(Boolean).filter(o=>!favorites.includes(o.f[0]));
+  if(fav.length){h+='<h4>⭐ Favorieten</h4>';fav.forEach(({f,i})=>h+=foodRow(f,i))}
+  if(rec.length){h+='<h4>Recent gebruikt</h4>';rec.forEach(({f,i})=>h+=foodRow(f,i))}
+ }
+ matches.forEach(({f,i})=>{const g=f[1][0];if(g!=last){last=g;h+=`<h4>${NM[g]}</h4>`}h+=mg?`<div class="mr"><span>${dots(f[0])}${esc(f[0])}</span><button data-a="del:${i}" aria-label="Verwijder uit lijst">×</button></div>`:foodRow(f,i)});return h||"<p>Niets gevonden.</p>"}
+function foodRow(f,i){return `<div class="favorite-row"><button data-a="p:${i}" class="${sel.includes(f[0])?"sel":""}">${dots(f[0])}${esc(f[0])}<b class="ck">✓</b></button><button class="star" data-a="fav:${i}" aria-label="${favorites.includes(f[0])?"Verwijder favoriet":"Maak favoriet"}">${favorites.includes(f[0])?"★":"☆"}</button></div>`}
+function sheet(){document.getElementById("sheet").innerHTML=info=="RF"?rfHtml():info?infoHtml():pick<0?"":`<div class="ov" data-a="close"><div class="pn" data-keep="1"><div class="ph"><input id="q" type="search" placeholder="Zoek in ${M[pick]}…" autocomplete="off"><button data-a="mg" class="btn">${mg?"Klaar":"Beheer"}</button><button data-a="close" class="btn">Sluit</button></div>${mg?af():""}<div class="ls" id="ls">${list()}</div>${mg?"":`<div class="sb"><button class="btn" id="sb" data-a="ad" ${sel.length?"":"disabled"}>${sbt()}</button></div>`}</div></div>`}
+document.addEventListener("input",e=>{if(e.target.id=="q")document.getElementById("ls").innerHTML=list(e.target.value)});
+document.addEventListener("change",async e=>{if(e.target.id!=="backupFile"||!e.target.files?.[0])return;try{const raw=await e.target.files[0].text();restoreBackupText(raw);msg="Back-up succesvol hersteld.";render();toast("Je back-up is hersteld.")}catch(err){toast("Dit bestand kon niet als SAMDiet-back-up worden hersteld.")}e.target.value=""});
+let touchStart=null;const mainEl=()=>document.querySelector("main");
+document.addEventListener("touchstart",e=>{if(e.touches.length!==1||document.querySelector(".ov"))return;touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+document.addEventListener("touchend",e=>{if(!touchStart||document.querySelector(".ov")){touchStart=null;return}const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.35){cur.setDate(cur.getDate()+(dx<0?1:-1));render();}}, {passive:true});
+function haptic(){if(navigator.vibrate)navigator.vibrate(12)}
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-a]");if(!el)return;if(el.classList.contains("ov")&&e.target.closest(".pn"))return;
+ const [a,x,y]=el.dataset.a.split(":"),k=iso(cur);
+ if(a=="prev"||a=="next")cur.setDate(cur.getDate()+(a=="next"?1:-1));
+ else if(a=="t"){v=x;returnView=x;}
+ else if(a=="settings"){if(v!=="instellingen")returnView=v;v=v==="instellingen"?returnView:"instellingen";}
+ else if(a=="backSettings"){v=returnView;}
+ else if(a=="go"){cur=new Date(el.dataset.a.slice(3)+"T12:00:00");v="dag"}
+ else if(a=="add"){pick=+x;sel=[];sheet();return}
+ else if(a=="ok"){pq.shift();pop();return}
+ else if(a=="i"){info=x;sheet();return}
+ else if(a=="rf"){info="RF";sheet();return}
+ else if(a=="th"){const r=document.documentElement,t=r.dataset.theme=="light"?"dark":"light";r.dataset.theme=t;try{localStorage.setItem("eetdagboek_theme",t)}catch(e){}}
+ else if(a=="mg"){mg=!mg;sel=[];sheet();return}
+ else if(a=="del"){const f=F.splice(+x,1)[0];GONE[f[0]]=f[1];favorites=favorites.filter(n=>n!==f[0]);recent=recent.filter(n=>n!==f[0]);savePrefs();saveL();sheet();return}
+ else if(a=="fav"){const name=F[+x]?.[0];if(name){favorites=favorites.includes(name)?favorites.filter(n=>n!==name):[name,...favorites];savePrefs();sheet()}return}
+ else if(a=="undo"){if(undoAction){S[undoAction.key]=undoAction.day;save();undoAction=null;render();toast("Verwijderen ongedaan gemaakt")}return}
+ else if(a=="repeat"){const prev=new Date(cur);prev.setDate(prev.getDate()-1);const pk=iso(prev),pd=peek(pk);if(!pd.some(m=>m.length)){toast("Gisteren staan geen maaltijden om te herhalen.");return}const target=peek(k).map(m=>m.slice());let added=0;pd.forEach((m,i)=>m.forEach(name=>{if(!target[i].includes(name)){target[i].push(name);added++}}));if(added){S[k]=target;save();rememberFoods(pd.flat());render();toast(`${added} product(en) van gisteren gekopieerd`)}else toast("Deze producten staan vandaag al in je dagboek.");return}
+ else if(a=="new"){const nm=document.getElementById("nf").value.trim(),fs=[...document.querySelectorAll(".cb:checked")].map(b=>b.value).sort((p,q)=>"GRBYW".indexOf(p)-"GRBYW".indexOf(q)).join(""),m2=document.getElementById("nm2");
+  if(!nm||!fs){m2.textContent="Geef een naam en minstens één kleur.";return}
+  if(F.some(f=>f[0].toLowerCase()==nm.toLowerCase())){m2.textContent="Staat al in de lijst.";return}
+  F.push([nm,fs]);F.sort((p,q)=>"GRBYW".indexOf(p[1][0])-"GRBYW".indexOf(q[1][0]));delete GONE[nm];saveL();sheet();return}
+ else if(a=="close"){pick=-1;mg=false;info="";sheet();return}
+ else if(a=="p"){const nm=F[+x][0],q=sel.indexOf(nm);q<0?sel.push(nm):sel.splice(q,1);el.classList.toggle("sel");bar();return}
+ else if(a=="ad"){if(!sel.length)return;const b=tally(peek(k));S[k]=peek(k).map(m=>m.slice());sel.forEach(n=>{S[k][pick].push(n);(flag[n]||"").split("").forEach(g=>{ringChanged.add(g);const category=C.find(c=>c[0]===g);ringFrom[g]=category&&category[3]?Math.min(100,b[0][g]/category[3]*100):0})});rememberFoods(sel);save();evs(b,tally(S[k]));sel=[];pick=-1;sheet();haptic();pop()}
+ else if(a=="rm"){const before=peek(k).map(m=>m.slice()),removed=before[+x][+y];S[k]=before.map(m=>m.slice());S[k][+x].splice(+y,1);undoAction={key:k,day:before};save();render();toast(`${removed} verwijderd`,"Ongedaan maken","undo");return}
+ else if(a=="downloadBackup"){downloadBackup();return}
+ else if(a=="chooseBackup"){document.getElementById("backupFile")?.click();return}
+ else if(a=="exp"){const box=document.getElementById("bk");if(box)box.value=JSON.stringify(backupPayload(),null,2);const details=document.querySelector(".backup-tools");if(details)details.open=true;return}
+ else if(a=="imp"){try{restoreBackupText(document.getElementById("bk").value);msg="Back-up succesvol hersteld.";toast(msg)}catch(err){msg="Herstellen mislukt. Controleer of dit een geldige SAMDiet-back-up is.";toast(msg)} }
+
+ render();
+ if(ringChanged.size){setTimeout(()=>{document.querySelectorAll(".ring.changed").forEach(el=>el.classList.remove("changed"));ringChanged.clear();ringFrom={}},1150)}
+});
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script></body></html>
